@@ -120,115 +120,26 @@ Once everything has been added, your final configuration should look something l
 ![image](/img/adding-labs-in-a-course/SN-AW-edx-lti-consumer-params-4.png)
 
 ## Add a Datasette Lab to your Course
-Adding Datasette labs to your course involves a few steps. This guide will outline all the steps you must follow to successfully add a Datasette lab to your course or guided project outline.
+A Datasette lab needs a SQLite database as well as its instructions. Author Workbench keeps the database with the lab version and sends it to the lab on every launch. Once your lab has a database, you add it to your course the same way as any other lab.
 
-### Step 1. Add a lab to your outline
-1. In Skills Network Studio, go to the unit you want your lab to be in. If it doesn't exist yet, you can create a new unit.
+### Step 1. Give your lab a database
+When you create a Datasette lab, or a new version of one, upload your database in the `Lab database (SQLite)` field.
 
-![image](/img/adding-labs-in-a-course/SN-Studio-choose-unit.png)
+- The file must be a `.db`, `.sqlite` or `.sqlite3` SQLite database of 50 MB or less.
+- Datasette shows the database under its file name without the extension, so `chinook.db` appears as `chinook`. Links in your instructions such as `/chinook/albums` use that name, so keep the same file name when you replace the database.
+- For a lab where learners build their own tables, upload an empty database. A 0-byte `.db` file works.
+- A new version made from an existing one copies its database, unless you upload a different file.
 
+To change the database later, open the lab's `Versions` tab, click `Database` on the version, and click `Replace database`. Draft and published launches of a version use the same file, so the next launch of either one loads the new database. Learners who launched the lab before are asked whether to update to it.
 
-2. Click the green advanced button and select LTI Consumer
+### Step 2. Test your lab
+In Author Workbench, click `Test Lab` on the version. Datasette opens with your tables next to the lab instructions.
 
-![image](/img/adding-labs-in-a-course/SN-Studio-add-advanced-component.png)
+### Step 3. Add the lab to your course
+Follow [Add a (Non-Instructional) Lab to your Course](#add-a-non-instructional-lab-to-your-course). The Lab Launch Url in the `Embed` window already includes the database, so you do not add any custom parameters.
 
-![image](/img/adding-labs-in-a-course/SN-Studio-LTI-Consumer.png)
+### Datasette labs set up with custom parameters
+A Datasette lab can also be added as an LTI Consumer component in Studio that points at `https://labs.cognitiveclass.ai/login/lti`, with four custom parameters (`sn_labs_tool`, `sn_labs_filepath`, `sn_asset_library_sqlite_db_url` and `sn_asset_library_instructions_url`). Labs set up that way keep working. To move one to Author Workbench:
 
-3. Edit the following properties of your LTI Consumer.
-
-![image](/img/adding-labs-in-a-course/SN-Studio-edit-LTI-Consumer.png)
-
-<table>
-    <tr>
-        <td> LTI ID </td> <td> <code>sn_lti</code> </td>
-    </tr>
-    <tr>
-        <td> LTI URL </td> <td> <code> https://labs.cognitiveclass.ai/login/lti </code> </td>
-    </tr>
-    <tr>
-        <td> Custom Parameters </td> <td> See <a href="#step-2-start-writing-your-custom-lti-parameters">Step 2</a> </td>
-    </tr>
-    <tr>
-        <td> LTI Launch Target </td> <td> <code>New Window</code> </td>
-    </tr>
-    <tr>
-        <td> Request user's username </td> <td> <code>true</code> </td>
-    </tr>
-    <tr>
-        <td> Request user's email </td> <td> <code>true</code> </td>
-    </tr>
-    <tr>
-        <td> Send extra parameters </td> <td> <code>true</code> </td>
-    </tr>
-</table>
-
-### Step 2. Start writing your Custom LTI Parameters
-Now you must create the Custom Parameters. The values you use in your Custom Parameters are very important.
-
-Below are the parameters you will need. Some of the values will have to be obtained in the next steps.
-
-**We strongly recommend you give each lab a unique path in the `sn_labs_filepath` value**
-```
-[
-    "sn_labs_tool=datasette",
-    "sn_labs_filepath=/labs/datasette/lab.db",
-    "sn_asset_library_sqlite_db_url=<SEE STEP 3>",
-    "sn_asset_library_instructions_url=<SEE STEP 4>"
-]
-```
-
-### Step 3. Upload your database file to the SN File Library
-You must supply a database file as the value for `sn_asset_library_sqlite_db_url` in your Custom Parameters.
-
-To do this, you should upload a `.db` or `.sqlite` file of your choice to the SN File Library. Head to the `content` tab of your course or guided project.
-
-Here you can open the File Library and upload your database file.
-![image](/img/adding-labs-in-a-course/open-file-library.png)
-
-Once you have uploaded your database file to SN File Library, select the file and copy the asset URL.
-
-![image](/img/adding-labs-in-a-course/copy-file-url.png)
-
-Now you can add this URL to your Custom Parameters like so
-```
-[
-    "sn_labs_tool=datasette",
-    "sn_labs_filepath=/labs/datasette/lab.db",
-    "sn_asset_library_sqlite_db_url=https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/datasette-test/datasets/MyDemoDataset.db",
-    "sn_asset_library_instructions_url=<SEE STEP 4>"
-]
-```
-
-### Step 4. Copy your instructions url
-Finally, you just need an instructions URL.
-
-This can be obtained by clicking opening the `embed` popup on your lab in Author Workbench.
-![image](/img/adding-labs-in-a-course/embed-lab.png)
-
-Now you can add this URL to your Custom Parameters like so
-```
-[
-    "sn_labs_tool=datasette",
-    "sn_labs_filepath=/labs/datasette/lab.db",
-    "sn_asset_library_sqlite_db_url=https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/datasette-test/datasets/MyDemoDataset.db",
-    "sn_asset_library_instructions_url=https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/datasette-test/instructions.md"
-]
-```
-
-### Step 5. Paste your Custom Parameters into studio and save
-Now that you have completed the steps above, you should have all the right parameters to complete the set up of your lab in SN Studio.
-
-You should paste the Custom Parameters you built in the previous steps to complete the LTI Consumer object.
-
-![image](/img/adding-labs-in-a-course/custom-params-datasette.png)
-
-Now you can click `Save`.
-
-### Step 6. Test your lab
-It is important to test to ensure you set everything up correctly.
-
-Click the `Publish` button and then click `View Live Version`.
-
-This will allow you preview the lab as a learner would see it.
-
-If there are any issues, please double check that you followed all the steps above correctly.
+1. Download the database from the `sn_asset_library_sqlite_db_url` address and upload it to the lab in Author Workbench, as in [Step 1](#step-1-give-your-lab-a-database).
+2. Update the LTI Consumer component as in [Add a (Non-Instructional) Lab to your Course](#add-a-non-instructional-lab-to-your-course), and delete the four custom parameters.
