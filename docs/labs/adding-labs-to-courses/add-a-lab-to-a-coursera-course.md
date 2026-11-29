@@ -119,42 +119,38 @@ The consumer key and secret can be found in Author Workbench on your course page
 
 
 ## Add a Datasette Lab to your Course
-Adding Datasette labs to your course involves a few steps. This guide will outline all the steps you must follow to successfully add a Datasette lab to your course outline.
+A Datasette lab needs a SQLite database as well as its instructions. Author Workbench keeps the database with the lab version and sends it to the lab on every launch. Once your lab has a database, you add it to your course the same way as any other lab.
 
-### Step 1. Follow the guide: [Add a (Non-Instructional) Lab to your Course](#add-a-non-instructional-lab-to-your-course)
-Start by following the same workflow as adding a non-instructional lab to your course. The difference being now you paste `https://labs.cognitiveclass.ai/login/lti` as your launch url
+### Step 1. Give your lab a database
+When you create a Datasette lab, or a new version of one, upload your database in the `Lab database (SQLite)` field.
 
-### Step 2. Upload your database file to the SN File Library
-You must supply a database file as the value for `sn_asset_library_sqlite_db_url` in your Custom LTI Parameters.
+- The file must be a `.db`, `.sqlite` or `.sqlite3` SQLite database of 50 MB or less.
+- Datasette shows the database under its file name without the extension, so `chinook.db` appears as `chinook`. Links in your instructions such as `/chinook/albums` use that name, so keep the same file name when you replace the database.
+- Use only letters, digits, `_` and `-` in the file name. Author Workbench changes any other character to `_`, so `Film Locations.db` appears as `Film_Locations`.
+- For a lab where learners build their own tables, upload an empty database. A 0-byte `.db` file works.
+- A new version made from an existing one starts with a copy of its database, unless you upload a different file.
 
-To do this, you should upload a `.db` or `.sqlite` file of your choice to the SN File Library. Head to the `content` tab of your course or guided project.
+Each learner keeps their own copy of the database between launches, including any tables they change or add. Learners launching a version for the first time get its current database. When you replace a version's database, learners who launched that version before are asked whether to update their copy. If they update, their old copy is kept as a backup file and the new database replaces it.
 
-Here you can open the File Library and upload your database file.
-![image](/img/adding-labs-in-a-course/open-file-library.png)
+Each version has its own copy. Learners who move to a new version start with that version's database, and the changes they made in the earlier version are not loaded.
 
-Once you have uploaded your database file to SN File Library, select the file and copy the asset URL.
+To replace the database, open the lab's `Versions` tab, click `Database` on the version, and click `Replace database`. Draft and published launches of a version use the same file.
 
-![image](/img/adding-labs-in-a-course/copy-file-url.png)
+### Step 2. Test the lab in Author Workbench
+On the lab's `Versions` tab, click `Test` on the version, then `Test Lab`. Datasette opens with your tables next to the lab instructions.
 
-### Step 3. Copy your instructions url
-you will also need an instructions URL.
+### Step 3. Add the lab to your course
+Follow [Add a (Non-Instructional) Lab to your Course](#add-a-non-instructional-lab-to-your-course). The Lab Launch Url in the `Embed` window already includes the database, so you do not add any custom parameters.
 
-This can be obtained by clicking opening the `embed` popup on your lab in Author Workbench.
-![image](/img/adding-labs-in-a-course/embed-lab.png)
+### Step 4. Test the lab in your course
+Publish the App Item in Coursera and launch the lab from it. This checks the course's own LTI settings, which the test in Author Workbench does not.
 
-### Step 4. Add custom parameters to your lti item
-Fill out the custom parameters for your lti item
+### Datasette labs set up with custom parameters
+A Datasette lab can also be added as an App Item that points at `https://labs.cognitiveclass.ai/login/lti`, with four custom parameters (`sn_labs_tool`, `sn_labs_filepath`, `sn_asset_library_sqlite_db_url` and `sn_asset_library_instructions_url`). Labs set up that way keep working. To move one to Author Workbench:
 
-![image](/img/adding-labs-in-a-course/coursera-custom-params.png)
+1. Download the database from the `sn_asset_library_sqlite_db_url` address.
+2. Rename the downloaded file to the file name at the end of `sn_labs_filepath`. For `sn_labs_filepath=/labs/datasette/lab.db`, name it `lab.db`. Datasette names the database after this file, so the links in your instructions keep working.
+3. Upload it to the lab in Author Workbench, as in [Step 1](#step-1-give-your-lab-a-database).
+4. Update the App Item as in [Add a (Non-Instructional) Lab to your Course](#add-a-non-instructional-lab-to-your-course), and delete the four custom parameters.
 
-```
-[
-    "sn_labs_tool=datasette",
-    "sn_labs_filepath=/labs/datasette/lab.db",
-    "sn_asset_library_sqlite_db_url=<DB URL FROM STEP 2>",
-    "sn_asset_library_instructions_url=<INSTRUCTIONS URL FROM STEP 3>"
-]
-```
-
-### Step 5. Test your lab
-Your lab should now be set up to use Datasette. If there are any issues, please double check that you followed all the steps above correctly.
+After the move, learners who used the lab before get a fresh copy of the database. Their earlier copy is still in their storage, but the lab no longer opens it. Move a lab between course runs if learners build their own tables in it.
